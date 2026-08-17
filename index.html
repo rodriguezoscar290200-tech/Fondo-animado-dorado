@@ -27,11 +27,14 @@
   }
 
   .fondo-animado {
-    position: relative;
-    width: 100%;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
     height: 100vh;
     overflow: hidden;
     background: linear-gradient(135deg, var(--negro) 0%, var(--azul-oscuro) 45%, var(--azul-profundo) 75%, var(--negro) 100%);
+    z-index: 0;
+    pointer-events: none;
   }
 
   /* Manchas de gradiente en movimiento (azul y negro) */
@@ -157,7 +160,7 @@
 </head>
 <body>
 
-  <div class="fondo-animado">
+  <div class="fondo-animado" id="fondo-animado-divi">
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
@@ -173,6 +176,20 @@
   </div>
 
   <script>
+    // Reubica el fondo como hijo directo de <body>. Esto lo saca del árbol
+    // de wrappers de Divi (.et_pb_section / .et_pb_row / .et_pb_column /
+    // .et_pb_module), que muchas veces crean su propio "stacking context"
+    // (por transform, opacity o animaciones de entrada) y por eso el
+    // z-index negativo del fondo deja de compararse contra el resto de la
+    // página. Al colgarlo directo de <body>, su z-index sí compite con
+    // todo lo demás de forma global.
+    (function reubicarFondo() {
+      const fondo = document.getElementById('fondo-animado-divi');
+      if (fondo && fondo.parentElement !== document.body) {
+        document.body.insertBefore(fondo, document.body.firstChild);
+      }
+    })();
+
     // Partículas doradas: pequeños detalles que titilan y flotan lentamente
     const canvas = document.getElementById('particulas');
     const ctx = canvas.getContext('2d');
